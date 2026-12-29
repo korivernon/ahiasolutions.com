@@ -137,6 +137,7 @@
     brand: [
       { k: 'brand.name', label: 'Business name' },
       { k: 'brand.logo', label: 'Logo (top of the Contact page)', type: 'file', dir: 'img', accept: 'image/*' },
+      { k: 'brand.legalName', label: 'Legal company name', hint: 'shown in the footer and on the contact page' },
       { k: 'brand.footerTagline', label: 'Footer tagline', hint: '*word* makes it italic' },
       { k: 'links', label: 'Extra footer links', type: 'links', hint: 'e.g. Instagram or korivernon.com. Shown in the footer after Contact Us.' },
     ],

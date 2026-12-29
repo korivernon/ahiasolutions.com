@@ -44,7 +44,7 @@
       '<p>' + inline(d.brand.footerTagline || '') + '</p>' +
       '<div class="foot-links">' + NAV.map(n => '<a href="' + n[0] + '">' + n[1] + '</a>').join('') + '<a href="contact.html">Contact Us</a>' +
         links.map(l => '<a href="' + esc(safeUrl(l.url)) + '"' + ext(l.url) + '>' + esc(l.label) + '</a>').join('') + '</div>' +
-      '</div><div class="copyright">' + esc(d.brand.name) + ' © ' + new Date().getFullYear() + '</div></footer>';
+      '</div><div class="copyright">© ' + new Date().getFullYear() + ' ' + esc(d.brand.legalName || d.brand.name) + '</div></footer>';
   }
 
   function servicesBlock(d, dark) {
@@ -101,6 +101,7 @@
     return '<section class="logo-band"><a href="index.html"><img src="' + esc(safeUrl(d.brand.logo)) + '" alt="' + esc(d.brand.name) + '" width="474" height="117"></a></section>' +
       '<section class="contact" data-edit="contact">' + pen('contact') + '<div class="container">' +
         heading(c.title || 'Contact Us') + (c.intro ? '<p class="center intro">' + inline(c.intro) + '</p>' : '') +
+        (d.brand.legalName ? '<p class="center intro">' + esc(d.brand.name) + ' is operated by ' + esc(d.brand.legalName) + '.</p>' : '') +
         (c.formEmbed && /^https:\/\/docs\.google\.com\/forms\//.test(c.formEmbed)
           ? '<div class="form-frame"><iframe src="' + esc(c.formEmbed) + '" title="Contact form" height="' + (Number(c.formHeight) || 1150) + '">Loading…</iframe></div>'
           : '') +
