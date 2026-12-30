@@ -106,6 +106,18 @@
       { k: 'title', label: 'Service name', req: true },
       { k: 'icon', label: 'Icon', type: 'select', opts: ICON_OPTS },
       { k: 'text', label: 'Description', type: 'textarea', rows: 3 },
+      { k: 'points', label: 'What you get (one per line)', type: 'lines', rows: 4 },
+      { k: 'hidden', label: 'Hidden from the site', type: 'check' },
+    ],
+    work: [
+      { k: 'title', label: 'Name', req: true },
+      { k: 'text', label: 'One sentence about it', type: 'textarea', rows: 2 },
+      { k: 'url', label: 'Link', hint: 'https://… (blank = no link)' },
+      { k: 'hidden', label: 'Hidden from the site', type: 'check' },
+    ],
+    steps: [
+      { k: 'title', label: 'Step', req: true },
+      { k: 'text', label: 'What happens', type: 'textarea', rows: 2 },
       { k: 'hidden', label: 'Hidden from the site', type: 'check' },
     ],
     home: [
@@ -115,9 +127,14 @@
       { row: [{ k: 'home.primaryButton', label: 'Dark button (goes to Contact)' }, { k: 'home.secondaryButton', label: 'Outline button (goes to Services)' }] },
       { k: 'mission.title', label: 'Mission title' },
       { k: 'mission.text', label: 'Mission text', type: 'textarea', rows: 3 },
-      { k: 'mission.button', label: 'Mission button (goes to Contact; blank = no button)' },
       { k: 'mission.hidden', label: 'Hide the Mission band', type: 'check' },
+      { k: 'workTitle', label: 'Work heading' },
+      { k: 'workMore', label: '“See every project” link', hint: 'blank = no link' },
+      { k: 'cta.title', label: 'Bottom band: headline (every page but Contact)' },
+      { k: 'cta.text', label: 'Bottom band: text', type: 'textarea', rows: 2 },
+      { k: 'cta.button', label: 'Bottom band: button' },
       { k: 'servicesTitle', label: 'Services heading' },
+      { k: 'servicesIntro', label: 'Services page: intro', type: 'textarea', rows: 2 },
     ],
     about: [
       { k: 'about.title', label: 'Headline' },
@@ -131,13 +148,11 @@
     contact: [
       { k: 'contact.title', label: 'Heading' },
       { k: 'contact.intro', label: 'Intro line', type: 'textarea', rows: 2 },
-      { k: 'contact.formEmbed', label: 'Google Form embed link', hint: 'In Google Forms: Send → < > → copy the src="…" link. Must start with https://docs.google.com/forms/' },
-      { k: 'contact.formHeight', label: 'Form height (px)', hint: 'make it taller if the form gets cut off' },
+      { k: 'contact.placeholder', label: 'Hint inside the message box' },
     ],
     brand: [
       { k: 'brand.name', label: 'Business name' },
-      { k: 'brand.logo', label: 'Logo (top of the Contact page)', type: 'file', dir: 'img', accept: 'image/*' },
-      { k: 'brand.legalName', label: 'Legal company name', hint: 'shown in the footer and on the contact page' },
+      { k: 'brand.legalName', label: 'Legal company name', hint: 'shown in the footer' },
       { k: 'brand.footerTagline', label: 'Footer tagline', hint: '*word* makes it italic' },
       { k: 'links', label: 'Extra footer links', type: 'links', hint: 'e.g. Instagram or korivernon.com. Shown in the footer after Contact Us.' },
     ],
@@ -150,10 +165,12 @@
       blank: () => ({ id: '', title: '', icon: 'laptop', text: '', hidden: false }),
       idFrom: x => slug(x.title),
     },
+    work: { label: 'Works', manualOnly: true, sorter: l => l, sym: () => 'WORK', title: x => x.title, sub: x => x.text || '', blank: () => ({ id: '', title: '', text: '', url: '', hidden: false }), idFrom: x => slug(x.title) },
+    steps: { label: 'Steps', manualOnly: true, sorter: l => l, sym: () => 'STEP', title: x => x.title, sub: x => x.text || '', blank: () => ({ id: '', title: '', text: '', hidden: false }), idFrom: x => slug(x.title) },
   };
 
   const NAV = [
-    ['home', 'Home page'], ['services', 'Services'], ['about', 'About Us'], ['contact', 'Contact'], ['brand', 'Name, logo & footer'], ['raw', 'Raw JSON'],
+    ['home', 'Home page'], ['services', 'Services'], ['work', 'Work'], ['steps', 'How it works'], ['about', 'About Us'], ['contact', 'Contact'], ['brand', 'Name & footer'], ['raw', 'Raw JSON'],
   ];
 
   /* ---------------- form engine ---------------- */
@@ -307,8 +324,8 @@
     const hints = {
       home: 'The home page: headline, intro, video, the Mission band and the Services heading.',
       about: 'The About Us page: the Ahïa story, video, second section and picture.',
-      contact: 'The Contact page and the Google Form it shows.',
-      brand: 'The business name, logo, footer tagline and any extra footer links.',
+      contact: 'The words on the Contact page. Messages from its form come to your inbox.',
+      brand: 'The business name, legal name, footer tagline and any extra footer links.',
     };
     v.innerHTML = '<p class="hint">' + (hints[S.view] || '') + '</p><div class="formcard" id="form">' + formHtml(SCHEMA[S.view], S.data) + '</div>';
     bindForm($('#form'), S.data, () => { changed(); }, () => renderView());
@@ -418,7 +435,7 @@
     $('#apply').onclick = () => {
       try {
         const d = JSON.parse($('#raw').value);
-        if (!d || typeof d !== 'object' || !d.profile) throw new Error('missing "profile"');
+        if (!d || typeof d !== 'object' || !d.brand) throw new Error('missing "brand"');
         S.data = d; normalize(); changed(); toast('Applied', 'ok');
       } catch (err) { toast('Invalid JSON: ' + err.message, 'err'); }
     };
@@ -482,9 +499,9 @@
   /* ---------------- boot ---------------- */
   function normalize() {
     const d = S.data;
-    d.services = d.services || []; d.links = d.links || [];
-    ['brand', 'home', 'mission', 'about', 'contact'].forEach(k => { d[k] = d[k] || {}; });
-    d.services.forEach(x => { if (!x.id) x.id = uniqueId(d.services, COLLECTIONS.services.idFrom(x)); });
+    ['services', 'work', 'steps'].forEach(k => { d[k] = d[k] || []; }); d.links = d.links || [];
+    ['brand', 'home', 'mission', 'about', 'contact', 'cta'].forEach(k => { d[k] = d[k] || {}; });
+    Object.keys(COLLECTIONS).forEach(k => d[k].forEach(x => { if (!x.id) x.id = uniqueId(d[k], COLLECTIONS[k].idFrom(x)); }));
   }
 
   function offerDraftRestore() {

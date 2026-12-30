@@ -2,118 +2,159 @@
    Each page sets <body data-page="home|about|services|contact">. */
 (function () {
   'use strict';
-  const K = window.KSV;
+  const K = window.KSV, A = window.ART;
   const { esc, md, inline, safeUrl, isExternal } = K;
   const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 
   const PAGE = document.body.dataset.page || 'home';
-  const NAV = [['index.html', 'Home', 'home'], ['about.html', 'About Us', 'about'], ['services.html', 'Services', 'services']];
-  const ICONS = {
-    laptop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="11" rx="1.5"/><path d="M2 19.5h20l-1.6-3H3.6z"/></svg>',
-    chart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18"/><rect x="5" y="11" width="3.2" height="7.5" rx=".6"/><rect x="10.4" y="6" width="3.2" height="12.5" rx=".6"/><rect x="15.8" y="13.5" width="3.2" height="5" rx=".6"/></svg>',
-    code: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/></svg>',
-    megaphone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10v4h3l7 4.5v-13l-7 4.5zM16.5 9a4 4 0 0 1 0 6M7 14l1.2 5h2.6L10 14.5"/></svg>',
-    gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5"/></svg>',
-    video: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5z"/></svg>',
-  };
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const API = LOCAL ? 'http://127.0.0.1:1291/contact' : 'https://forms.ahiasolutions.com/contact';
+  const NAV = [['index.html', 'Home', 'home'], ['services.html', 'Services', 'services'], ['about.html', 'About', 'about']];
+  const NEEDS = [['website', 'A website'], ['data', 'Data and reports'], ['automation', 'Automation'], ['other', 'Something else']];
+  const NEED_OF = { laptop: 'website', chart: 'data', code: 'automation', gear: 'automation' };
 
   const vis = l => (l || []).filter(x => x && !x.hidden);
   const ext = u => (isExternal(u) ? ' target="_blank" rel="noopener"' : '');
   const pen = path => K.isAdmin() ? '<a class="edit-pen" href="admin/#' + esc(path) + '" title="Edit in admin">✎</a>' : '';
-  const btn = (href, label, cls) => '<a class="btn ' + cls + '" href="' + esc(safeUrl(href)) + '"' + ext(href) + '>' + esc(label) + '</a>';
-  const video = (src, title) => {
-    const ok = src && /^https:\/\/(www\.)?(youtube(-nocookie)?\.com|player\.vimeo\.com)\//.test(src);
-    return ok ? '<div class="video"><iframe src="' + esc(src) + '" title="' + esc(title) + '" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>' : '';
-  };
-  const heading = (t, tag) => '<' + (tag || 'h2') + ' class="sec-title">' + esc(t) + '</' + (tag || 'h2') + '><div class="heading-line"></div>';
+  const btn = (href, label, cls) => '<a class="btn ' + (cls || '') + '" href="' + esc(safeUrl(href)) + '"' + ext(href) + '>' + esc(label) + '</a>';
+
+  // A still picture until it's tapped, so YouTube loads only for people who want the video.
+  function video(src, title) {
+    const m = /^https:\/\/(?:www\.)?youtube(?:-nocookie)?\.com\/embed\/([\w-]{6,20})/.exec(src || '');
+    if (!m) return '';
+    return '<button class="video" type="button" data-video="' + esc(m[1]) + '" data-title="' + esc(title) + '"><img src="https://i.ytimg.com/vi/' + esc(m[1]) + '/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">' +
+      '<span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>' + esc(title) + '</span></button>';
+  }
 
   function header(d) {
-    return '<nav class="nav" aria-label="Main"><div class="container nav-inner">' +
-      '<a class="brand" href="index.html">' + esc(d.brand.name) + '</a>' +
+    return '<header class="nav"><div class="wrap nav-inner">' +
+      '<a class="brand" href="index.html"><img src="img/wordmark.png" alt="' + esc(d.brand.name) + '" width="447" height="67"></a>' +
       '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu"><span></span><span></span><span></span></button>' +
-      '<div class="nav-menu" id="nav-menu">' +
-        NAV.map(n => '<a class="nav-link' + (PAGE === n[2] ? ' active' : '') + '" href="' + n[0] + '"' + (PAGE === n[2] ? ' aria-current="page"' : '') + '>' + n[1] + '</a>').join('') +
-        '<a class="btn btn-outline nav-cta" href="contact.html"' + (PAGE === 'contact' ? ' aria-current="page"' : '') + '>Contact Us</a>' +
-      '</div></div></nav>';
+      '<nav class="nav-menu" id="nav-menu" aria-label="Main">' +
+        NAV.map(n => '<a class="nav-link" href="' + n[0] + '"' + (PAGE === n[2] ? ' aria-current="page"' : '') + '>' + n[1] + '</a>').join('') +
+        '<a class="btn nav-cta" href="contact.html"' + (PAGE === 'contact' ? ' aria-current="page"' : '') + '>Contact us</a>' +
+      '</nav></div></header>';
   }
 
   function footer(d) {
-    const links = vis(d.links);
-    return '<footer class="footer"><div class="container">' +
-      heading(d.brand.name) +
-      '<p>' + inline(d.brand.footerTagline || '') + '</p>' +
-      '<div class="foot-links">' + NAV.map(n => '<a href="' + n[0] + '">' + n[1] + '</a>').join('') + '<a href="contact.html">Contact Us</a>' +
-        links.map(l => '<a href="' + esc(safeUrl(l.url)) + '"' + ext(l.url) + '>' + esc(l.label) + '</a>').join('') + '</div>' +
-      '</div><div class="copyright">© ' + new Date().getFullYear() + ' ' + esc(d.brand.legalName || d.brand.name) + '</div></footer>';
+    return '<footer class="footer"><div class="cloth"></div><div class="wrap foot-inner">' +
+      '<div><p class="foot-name">' + esc(d.brand.name) + '</p><p>' + inline(d.brand.footerTagline || '') + '</p></div>' +
+      '<nav class="foot-links" aria-label="Footer">' + NAV.concat([['contact.html', 'Contact']]).map(n => '<a href="' + n[0] + '">' + n[1] + '</a>').join('') +
+        vis(d.links).map(l => '<a href="' + esc(safeUrl(l.url)) + '"' + ext(l.url) + '>' + esc(l.label) + '</a>').join('') + '</nav>' +
+      '<p class="copyright">© ' + new Date().getFullYear() + ' ' + esc(d.brand.legalName || d.brand.name) + '</p></div></footer>';
   }
 
-  function servicesBlock(d, dark) {
-    const list = vis(d.services);
-    if (!list.length) return '';
-    return '<section class="services' + (dark ? ' dark' : '') + '" data-edit="services">' + pen('services') +
-      '<div class="container">' + heading(d.servicesTitle || 'Services') +
-      '<div class="service-grid">' + list.map(s =>
-        '<div class="service" data-edit="services/' + esc(s.id) + '">' +
-          '<span class="icon">' + (ICONS[s.icon] || ICONS.laptop) + '</span>' +
-          '<h3>' + esc(s.title) + '</h3><p>' + inline(s.text) + '</p></div>').join('') +
-      '</div></div></section>';
+  function cta(d) {
+    const c = d.cta || {};
+    return '<section class="cta" data-edit="home">' + pen('home') + '<div class="wrap cta-inner"><div><h2>' + esc(c.title || 'Tell us what you need') + '</h2>' + md(c.text) + '</div>' +
+      btn('contact.html', c.button || 'Contact us', 'btn-light') + '</div></section>';
   }
 
   function home(d) {
-    const h = d.home, m = d.mission || {};
-    return '<section class="hero container" data-edit="home">' + pen('home') +
-        '<div class="hero-media reveal">' + video(h.video, 'Ahïa Solutions') + '</div>' +
-        '<div class="hero-copy reveal">' +
-          '<h1>' + esc(h.title) + '</h1>' + md(h.text) +
-          '<div class="actions">' + btn('contact.html', h.primaryButton || 'Contact Us', 'btn-dark') + btn('services.html', h.secondaryButton || 'Learn more', 'btn-outline') + '</div>' +
-        '</div></section>' +
-      (m.hidden ? '' : '<section class="mission" data-edit="mission">' + pen('home') + '<div class="container narrow">' +
-        heading(m.title || 'Our Mission') + md(m.text) +
-        (m.button ? '<div class="actions center">' + btn('contact.html', m.button, 'btn-orange') + '</div>' : '') +
-      '</div></section>') +
-      servicesBlock(d, false);
-  }
-
-  function about(d) {
-    const a = d.about;
-    return '<section class="hero container" data-edit="about">' + pen('about') +
-        '<div class="hero-media reveal">' + video(a.video, 'About Ahïa Solutions') + '</div>' +
-        '<div class="hero-copy reveal"><h1>' + esc(a.title) + '</h1>' +
-          (a.definition ? '<p class="definition"><em>' + esc(a.definition) + '</em></p>' : '') + md(a.story) + '</div>' +
-      '</section>' +
-      '<section class="split container" data-edit="about">' +
-        '<div class="split-copy reveal"><h2 class="big">' + esc(a.title2) + '</h2>' + md(a.text2) +
-          '<div class="actions">' + btn('contact.html', 'Contact Us', 'btn-dark') + btn('services.html', 'Learn more', 'btn-outline') + '</div></div>' +
-        (a.image ? '<div class="split-media reveal"><img src="' + esc(safeUrl(a.image)) + '" alt="" width="900" height="922" loading="lazy"></div>' : '') +
-      '</section>' +
-      servicesBlock(d, true);
+    const h = d.home, m = d.mission || {}, list = vis(d.services), w = vis(d.work), v = video(h.video, 'Watch our video');
+    return '<section class="hero" data-edit="home">' + pen('home') + '<div class="wrap hero-copy"><h1>' + esc(h.title) + '</h1><div class="hero-side">' + md(h.text) +
+          '<div class="actions">' + btn('contact.html', h.primaryButton || 'Contact us') + btn('services.html', h.secondaryButton || 'See what we do', 'btn-line') + '</div></div></div>' +
+        A.scene(list.slice(0, 3).map(s => ({ id: esc(s.id), icon: s.icon, label: esc(s.title) }))) + '</section>' +
+      '<section class="wrap trio" data-edit="services">' + pen('services') + '<h2 class="sr">' + esc(d.servicesTitle || 'Services') + '</h2>' + list.map(s =>
+        '<div><h3>' + esc(s.title) + '</h3><p>' + inline(s.text) + '</p><a class="more" href="services.html#' + esc(s.id) + '">What you get</a></div>').join('') + '</section>' +
+      (w.length ? '<section class="work" data-edit="work">' + pen('work') + '<div class="wrap"><h2>' + esc(d.workTitle || 'Things we’ve built') + '</h2><ul class="work-list">' + w.map((x, i) => {
+        const inner = A.swatch(i) + '<span class="work-text"><b>' + esc(x.title) + '</b><span>' + esc(x.text) + '</span></span>' + (x.url ? '<span class="work-go">Visit<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>' : '');
+        return '<li>' + (x.url ? '<a href="' + esc(safeUrl(x.url)) + '"' + ext(x.url) + '>' + inner + '</a>' : '<div>' + inner + '</div>') + '</li>';
+      }).join('') + '</ul>' + (d.workMore ? '<p class="work-more"><a class="more" href="' + esc(safeUrl(d.workMore)) + '"' + ext(d.workMore) + '>See every project</a></p>' : '') + '</div></section>' : '') +
+      (m.hidden ? '' : '<section class="mission" data-edit="home">' + pen('home') + '<div class="wrap mission-inner' + (v ? '' : ' solo') + '"><div><h2>' + esc(m.title || 'Our mission') + '</h2>' + md(m.text) +
+        '<a class="more" href="about.html">Our story</a></div>' + v + '</div></section>') + cta(d);
   }
 
   function services(d) {
-    return '<div class="page-top"></div>' + servicesBlock(d, false) +
-      '<section class="mission"><div class="container narrow">' + heading('Ready to get started?') +
-      '<p>Tell us what you need and we will put together a plan that fits your business.</p>' +
-      '<div class="actions center">' + btn('contact.html', 'Contact Us', 'btn-orange') + '</div></div></section>';
+    const steps = vis(d.steps);
+    return '<section class="top"><div class="wrap"><h1>' + esc(d.servicesTitle || 'Services') + '</h1>' + md(d.servicesIntro) + '</div></section>' +
+      vis(d.services).map((s, i) => '<section class="service" id="' + esc(s.id) + '" data-edit="services">' + pen('services/' + s.id) + '<div class="wrap service-inner">' +
+        '<div class="service-art">' + A.single(i, s.icon) + '</div><div><h2>' + esc(s.title) + '</h2><p class="lead">' + inline(s.text) + '</p>' +
+        ((s.points || []).length ? '<ul class="points">' + s.points.map(p => '<li>' + inline(p) + '</li>').join('') + '</ul>' : '') +
+        btn('contact.html' + (NEED_OF[s.icon] ? '?need=' + NEED_OF[s.icon] : ''), 'Ask about this') + '</div></div></section>').join('') +
+      (steps.length ? '<section class="steps" data-edit="steps">' + pen('steps') + '<div class="wrap"><h2>How it works</h2><ol>' + steps.map(s => '<li><h3>' + esc(s.title) + '</h3><p>' + inline(s.text) + '</p></li>').join('') + '</ol></div></section>' : '') + cta(d);
+  }
+
+  function about(d) {
+    const a = d.about, v = video(a.video, 'Watch how it started');
+    return '<section class="top" data-edit="about">' + pen('about') + '<div class="wrap"><h1>' + esc(a.title) + '</h1>' + (a.definition ? '<p class="lead">' + esc(a.definition) + '</p>' : '') + '</div></section>' +
+      '<section class="wrap story' + (v ? '' : ' solo') + '" data-edit="about">' + '<div>' + md(a.story) + '</div>' + v + '</section>' +
+      '<section class="mission" data-edit="about"><div class="wrap mission-inner' + (a.image ? '' : ' solo') + '"><div><h2>' + esc(a.title2) + '</h2>' + md(a.text2) + '</div>' +
+        (a.image ? '<img src="' + esc(safeUrl(a.image)) + '" alt="" loading="lazy">' : '') + '</div></section>' + cta(d);
   }
 
   function contact(d) {
-    const c = d.contact;
-    return '<section class="logo-band"><a href="index.html"><img src="' + esc(safeUrl(d.brand.logo)) + '" alt="' + esc(d.brand.name) + '" width="474" height="117"></a></section>' +
-      '<section class="contact" data-edit="contact">' + pen('contact') + '<div class="container">' +
-        heading(c.title || 'Contact Us') + (c.intro ? '<p class="center intro">' + inline(c.intro) + '</p>' : '') +
-        (d.brand.legalName ? '<p class="center intro">' + esc(d.brand.name) + ' is operated by ' + esc(d.brand.legalName) + '.</p>' : '') +
-        (c.formEmbed && /^https:\/\/docs\.google\.com\/forms\//.test(c.formEmbed)
-          ? '<div class="form-frame"><iframe src="' + esc(c.formEmbed) + '" title="Contact form" height="' + (Number(c.formHeight) || 1150) + '">Loading…</iframe></div>'
-          : '') +
-      '</div></section>';
+    const c = d.contact, F = (id, label, type, extra, opt) => '<div class="field"><label for="f-' + id + '">' + label + (opt ? ' <span class="opt">(optional)</span>' : '') + '</label><input id="f-' + id + '" name="' + id + '" type="' + type + '" ' + extra + ' aria-describedby="e-' + id + '"><p class="err" id="e-' + id + '"></p></div>';
+    return '<section class="contact" data-edit="contact">' + pen('contact') + '<div class="wrap contact-inner"><div class="contact-copy"><h1>' + esc(c.title || 'Contact us') + '</h1>' + md(c.intro) +
+        A.single(0, 'laptop') + '</div>' +
+      '<div class="card"><form id="contact-form" novalidate>' +
+        '<fieldset><legend>What do you need?</legend><div class="chips">' + NEEDS.map(n => '<label><input type="checkbox" name="needs" value="' + n[0] + '"><span>' + n[1] + '</span></label>').join('') + '</div></fieldset>' +
+        '<div class="field"><label for="f-message">Tell us about it</label><textarea id="f-message" name="message" rows="5" maxlength="5000" required aria-describedby="e-message" placeholder="' + esc(c.placeholder || '') + '"></textarea><p class="err" id="e-message"></p></div>' +
+        '<div class="two">' + F('name', 'Your name', 'text', 'autocomplete="name" maxlength="100" required') + F('business', 'Business name', 'text', 'autocomplete="organization" maxlength="150"', 1) + '</div>' +
+        '<div class="two">' + F('email', 'Email', 'email', 'autocomplete="email" inputmode="email" maxlength="200" required') + F('phone', 'Phone', 'tel', 'autocomplete="tel" maxlength="40"', 1) + '</div>' +
+        '<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website_url" tabindex="-1" autocomplete="off"></label></div>' +
+        '<p class="form-err" role="alert"></p><button class="btn send" type="submit">Send message</button><p class="fine">We only use your details to reply to you.</p>' +
+      '</form><div class="done" tabindex="-1" hidden><h2>Message sent</h2><p></p><button class="more" type="button">Send another</button></div></div></div></section>';
+  }
+
+  function wireForm() {
+    const f = $('#contact-form'); if (!f) return;
+    const KEY = 'ahia:message', done = $('.done'), send = $('.send'), oops = $('.form-err');
+    const FIELDS = ['message', 'name', 'business', 'email', 'phone'];
+    const read = () => ({ ...Object.fromEntries(FIELDS.concat('website_url').map(k => [k, f.elements[k].value])), needs: $$('[name=needs]:checked', f).map(x => x.value) });
+    const mark = (k, text) => { $('#e-' + k).textContent = text || ''; f.elements[k].setAttribute('aria-invalid', text ? 'true' : 'false'); };
+    const check = { name: v => v.trim() ? '' : 'Please add your name.', message: v => v.trim() ? '' : 'Please tell us a little about what you need.',
+      email: v => /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v.trim()) ? '' : 'Please check this email address.' };
+    // What they've typed survives a refresh or a trip to another page.
+    try { const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s) { FIELDS.forEach(k => { f.elements[k].value = s[k] || ''; }); $$('[name=needs]', f).forEach(x => { x.checked = (s.needs || []).includes(x.value); }); } } catch (e) { /* storage blocked */ }
+    const want = new URLSearchParams(location.search).get('need');
+    $$('[name=needs]', f).forEach(x => { if (x.value === want) x.checked = true; });
+    f.addEventListener('input', e => {
+      try { sessionStorage.setItem(KEY, JSON.stringify(read())); } catch (err) { /* storage blocked */ }
+      const k = e.target.name; if (check[k] && e.target.getAttribute('aria-invalid') === 'true') mark(k, check[k](e.target.value));
+    });
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (send.disabled) return;
+      oops.textContent = '';
+      const data = read();
+      Object.keys(check).forEach(k => mark(k, check[k](data[k])));
+      const bad = $('[aria-invalid=true]', f); if (bad) { bad.focus(); return; }
+      send.disabled = true; send.textContent = 'Sending…';
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
+      try {
+        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: stop.signal });
+        const out = await r.json().catch(() => ({}));
+        if (r.ok && out.ok) {
+          try { sessionStorage.removeItem(KEY); } catch (err) { /* storage blocked */ }
+          $('p', done).textContent = 'Thanks, ' + data.name.trim() + '. We’ll reply to ' + data.email.trim() + '.';
+          f.reset(); f.hidden = true; done.hidden = false; done.focus();
+        } else {
+          Object.entries(out.fields || {}).forEach(([k, t]) => { if (FIELDS.includes(k)) mark(k, t); });
+          oops.textContent = out.error || 'That didn’t send. Your message is still here, so please try again in a minute.';
+        }
+      } catch (err) {
+        oops.textContent = navigator.onLine === false ? 'You’re offline. Your message is still here: send it when you’re back online.' : 'That didn’t send. Your message is still here, so please try again in a minute.';
+      } finally { clearTimeout(timer); send.disabled = false; send.textContent = 'Send message'; }
+    });
+    $('button', done).addEventListener('click', () => { done.hidden = true; f.hidden = false; f.elements.message.focus(); });
   }
 
   function wire() {
     const t = $('.nav-toggle'), m = $('#nav-menu');
-    t.addEventListener('click', () => { const open = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', open); m.classList.toggle('open', open); });
+    const set = open => { t.setAttribute('aria-expanded', open); m.classList.toggle('open', open); };
+    t.addEventListener('click', () => set(t.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('open')) { set(false); t.focus(); } });
+    $$('[data-video]').forEach(b => b.addEventListener('click', () => {
+      const i = document.createElement('iframe');
+      i.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.video + '?autoplay=1&rel=0'; i.title = b.dataset.title; i.allow = 'autoplay; encrypted-media; picture-in-picture'; i.allowFullscreen = true;
+      const box = document.createElement('div'); box.className = 'video'; box.appendChild(i); b.replaceWith(box); i.focus();
+    }));
+    wireForm();
     if (K.isAdmin()) {
       const b = document.createElement('button');
-      b.className = 'btn btn-dark edit-fab'; b.type = 'button'; b.textContent = '✎ Edit mode';
+      b.className = 'btn edit-fab'; b.type = 'button'; b.textContent = '✎ Edit mode';
       b.addEventListener('click', () => { const on = document.body.classList.toggle('editing'); b.textContent = on ? '✓ Done' : '✎ Edit mode'; });
       document.body.appendChild(b);
     }
@@ -122,16 +163,20 @@
   K.loadSite().then(res => {
     const d = res.data;
     d.brand = d.brand || { name: 'Ahïa Solutions' };
+    document.body.insertAdjacentHTML('afterbegin', A.defs);
     $('#site-header').outerHTML = header(d);
     $('#app').innerHTML = ({ home, about, services, contact }[PAGE] || home)(d);
     $('#site-footer').outerHTML = footer(d);
     wire();
+    if (location.hash.length > 1) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
     if (res.draft) {
       const b = document.createElement('div'); b.className = 'banner';
-      b.innerHTML = 'DRAFT PREVIEW · not published <a href="admin/">back to admin</a>';
+      b.innerHTML = 'Draft preview, not published <a href="admin/">Back to admin</a>';
       document.body.appendChild(b);
     }
-  }).catch(err => {
-    $('#app').innerHTML = '<p class="container loading">Could not load the page (' + esc(err.message) + '). Please refresh.</p>';
+  }).catch(() => {
+    $('#app').innerHTML = '<p class="wrap loading">This page didn’t load. <a href="">Try again</a></p>';
   });
+
+  if ('serviceWorker' in navigator && !LOCAL) navigator.serviceWorker.register('/sw.js').catch(() => {});
 })();

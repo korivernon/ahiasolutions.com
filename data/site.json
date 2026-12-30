@@ -6,17 +6,16 @@
     "footerTagline": "Dedicated to *you*."
   },
   "home": {
-    "title": "Marketplace Solutions",
-    "text": "This is the modern era. Social media and video marketing have all but taken over the digital landscape. Ahïa Solutions focuses on three things: Web Design, Data Analytics, and Task Automation.",
+    "title": "Websites, data and automation for small businesses",
+    "text": "In Igbo, *ahïa* means market. We help yours get found online, know its numbers and spend less time on busywork.",
     "video": "https://www.youtube-nocookie.com/embed/-LMbL9UeORo",
-    "primaryButton": "Contact Us",
-    "secondaryButton": "Learn more"
+    "primaryButton": "Tell us what you need",
+    "secondaryButton": "See what we do"
   },
   "mission": {
     "hidden": false,
-    "title": "Our Mission",
-    "text": "We form mutually beneficial partnerships with small businesses, providing affordable, cost-effective solutions for web development, analytics, and task automation.",
-    "button": "Contact Us"
+    "title": "Our mission",
+    "text": "We form mutually beneficial partnerships with small businesses, providing affordable, cost-effective solutions for web development, analytics, and task automation."
   },
   "servicesTitle": "Services",
   "services": [
@@ -25,37 +24,103 @@
       "title": "Web Design",
       "icon": "laptop",
       "text": "A custom website that makes your business easy to find, easy to trust, and easy to contact.",
-      "hidden": false
+      "hidden": false,
+      "points": [
+        "Made for phones first, where most people will find you",
+        "An editor, so you can change words and photos yourself",
+        "Forms that land in your inbox",
+        "Set up so search engines can read it"
+      ]
     },
     {
       "id": "data-analytics",
       "title": "Data Analytics",
       "icon": "chart",
       "text": "Turn your sales and operations data into clear reports that show what's working and where to improve.",
-      "hidden": false
+      "hidden": false,
+      "points": [
+        "One clear report in place of several spreadsheets",
+        "Dashboards that update on their own",
+        "Alerts when a number needs your attention"
+      ]
     },
     {
       "id": "task-automation",
       "title": "Task Automation",
       "icon": "code",
       "text": "Automate repetitive tasks like data entry, scheduling, and follow-ups so your team can focus on customers.",
-      "hidden": false
+      "hidden": false,
+      "points": [
+        "Information moved between the tools you already use",
+        "Scheduling, reminders and follow-ups",
+        "AI where it helps, with a person checking the work"
+      ]
     }
   ],
   "about": {
     "title": "ahïa (ah-he-yuh)",
-    "definition": "Ahïa (def): Thriving Marketplace (Igbo).",
+    "definition": "A thriving marketplace, in Igbo.",
     "story": "Ahïa first began as an idea in 2016: a directory of all of the Black-owned businesses in the Raleigh-Durham area. Two years later, [Kori Vernon](https://korivernon.com) was introduced to the business concentration of marketing and picked up a knack for videography. He combined that marketing experience with his passion for videography and problem solving, and launched Ahïa Solutions.",
     "video": "https://www.youtube-nocookie.com/embed/RdEkF9As7F4",
-    "title2": "Providing Marketplace Solutions for the Modern Era",
-    "text2": "This is the modern era. Social media and video marketing have all but taken over the digital landscape. Ahïa Solutions focuses on three things: Web Design, Data Analytics, and Task Automation.\n\nAhïa Solutions provides business solutions for underrepresented and minority-owned businesses, forming mutually beneficial relationships that help them perform in an ever-changing digital landscape.\n\nOur mission is to form mutually beneficial partnerships with small businesses, providing affordable, cost-effective solutions for web development, analytics, and task automation.",
-    "image": "img/man.jpg"
+    "title2": "Who we work with",
+    "text2": "We work with small businesses, especially underrepresented and minority-owned ones, on websites, data and automation they can afford.\n\nWe want partnerships that work for both sides and help each business keep up as the way people find and buy things changes.",
+    "image": ""
   },
   "contact": {
-    "title": "Contact Us",
-    "intro": "Tell us about your business and what you need. We'll get back to you soon.",
-    "formEmbed": "https://docs.google.com/forms/d/e/1FAIpQLScdnN4z7-eFXEYUYtrYNrUtwz1LG7ORzgG2aUd9nc9iF2wCSw/viewform?embedded=true",
-    "formHeight": 1150
+    "title": "Tell us what you need",
+    "intro": "A few lines about your business is enough to start. We'll reply by email.",
+    "placeholder": "What does your business do, and what would make it easier?"
   },
-  "links": []
+  "links": [],
+  "cta": {
+    "title": "Tell us what you need",
+    "text": "A few lines is plenty. We'll write back.",
+    "button": "Contact us"
+  },
+  "servicesIntro": "Pick one or combine them. Each is built around how your business already works.",
+  "steps": [
+    {
+      "id": "talk",
+      "title": "Tell us what you need",
+      "text": "Send a message about your business and what's getting in the way.",
+      "hidden": false
+    },
+    {
+      "id": "plan",
+      "title": "Agree on a plan",
+      "text": "We talk it through and settle what gets built before any work starts.",
+      "hidden": false
+    },
+    {
+      "id": "build",
+      "title": "Try it, then launch",
+      "text": "You use it and tell us what to change. Then it goes live.",
+      "hidden": false
+    }
+  ],
+  "workTitle": "Things we’ve built",
+  "work": [
+    {
+      "id": "medical-practice",
+      "title": "A medical practice’s website",
+      "text": "Rebuilt with an editor for the staff and banners that switch on and off by date.",
+      "url": "https://giguy.net",
+      "hidden": false
+    },
+    {
+      "id": "practicelaunch-360",
+      "title": "PracticeLaunch 360",
+      "text": "A planning tool for physicians opening their own practice.",
+      "url": "https://practicelaunch.ahiasolutions.com",
+      "hidden": false
+    },
+    {
+      "id": "model-suite",
+      "title": "Model Suite",
+      "text": "A gallery of forecasting models, each built around one question and explained in its own write-up.",
+      "url": "https://models.ahiasolutions.com",
+      "hidden": false
+    }
+  ],
+  "workMore": "https://projects.ahiasolutions.com"
 }
